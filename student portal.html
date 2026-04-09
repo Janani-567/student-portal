@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduPortal – Student Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0e1f3d;
+    --navy-mid: #162d52;
+    --navy-light: #1e3d70;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f7f4ee;
+    --cream-dark: #ede9df;
+    --text: #1a1a2e;
+    --text-mid: #3a3a5c;
+    --text-soft: #7a7a9a;
+    --white: #ffffff;
+    --success: #2e7d4f;
+    --success-bg: #eaf4ee;
+    --warn: #b45309;
+    --warn-bg: #fef3e2;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(14,31,61,0.10);
+    --shadow-md: 0 6px 32px rgba(14,31,61,0.15);
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  header {
+    background: var(--navy);
+    padding: 0 2rem;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1.5px solid var(--navy-light);
+  }
+
+  .logo {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+  .logo span { color: var(--gold); }
+
+  .header-nav { display: flex; align-items: center; gap: 2rem; }
+  .header-nav a {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .header-nav a:hover { color: var(--gold-light); }
+
+  .avatar-wrap { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; color: var(--navy);
+    border: 2px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+  }
+  .student-name { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 360px;
+    flex: 1;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .sidebar-section {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+    padding: 12px 12px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-mid);
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--cream-dark); color: var(--text); }
+  .nav-item.active {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .nav-item.active .nav-icon { color: var(--gold); }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .badge-count {
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  /* ── MAIN ── */
+  .main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+  .greeting-bar {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .greeting-bar::before {
+    content: '';
+    position: absolute;
+    right: -30px; top: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.08);
+  }
+  .greeting-bar::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -50px;
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.05);
+  }
+
+  .greeting-text h2 {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .greeting-text p { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+  .gpa-pill {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 40px;
+    padding: 8px 20px;
+    text-align: center;
+    z-index: 1;
+  }
+  .gpa-pill .gpa-val {
+    font-family: 'Lora', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--gold-light);
+  }
+  .gpa-pill .gpa-lbl { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* Stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+  .stat-icon {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .stat-val {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--navy);
+  }
+  .stat-lbl { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+
+  /* Courses */
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .sec-title {
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--navy);
+  }
+  .sec-link { font-size: 12px; color: var(--gold); cursor: pointer; }
+
+  .course-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .course-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .course-item:first-child { padding-top: 0; }
+
+  .course-color {
+    width: 4px; height: 40px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .course-info { flex: 1; }
+  .course-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .course-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  .course-grade {
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--navy);
+    width: 32px;
+    text-align: center;
+  }
+
+  .prog-wrap { width: 80px; }
+  .prog-bg {
+    height: 4px;
+    background: var(--cream-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+  .prog-fill { height: 100%; border-radius: 4px; }
+  .prog-pct { font-size: 10px; color: var(--text-soft); text-align: right; }
+
+  /* Deadlines */
+  .deadline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .deadline-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .deadline-item:first-child { padding-top: 0; }
+
+  .dl-date {
+    width: 44px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .dl-day { font-family: 'Lora', serif; font-size: 20px; font-weight: 500; color: var(--navy); line-height: 1; }
+  .dl-mon { font-size: 10px; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .dl-info { flex: 1; }
+  .dl-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .dl-course { font-size: 11px; color: var(--text-soft); margin-top: 1px; }
+
+  .dl-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); }
+  .tag-ok { background: var(--success-bg); color: var(--success); }
+  .tag-danger { background: var(--danger-bg); color: var(--danger); }
+
+  /* ── AI CHAT PANEL ── */
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    height: calc(100vh - 110px);
+    position: sticky;
+    top: 78px;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    background: var(--navy);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ai-icon {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .chat-header-info h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+  }
+  .chat-header-info p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+  .online-dot {
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    margin-left: auto;
+    box-shadow: 0 0 6px #4ade80;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 4px; }
+
+  .msg {
+    max-width: 88%;
+    animation: fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .msg.bot .msg-bubble {
+    background: var(--cream);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--navy);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--text-soft);
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+  .msg.user .msg-time { text-align: right; }
+
+  /* Quick replies */
+  .quick-replies {
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid var(--cream-dark);
+  }
+
+  .qr-btn {
+    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 20px;
+    padding: 5px 12px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .qr-btn:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  /* Input area */
+  .chat-input-area {
+    padding: 12px;
+    border-top: 1px solid var(--cream-dark);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .chat-input {
+    flex: 1;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    padding: 10px 14px;
+    border: 1px solid var(--cream-dark);
+    border-radius: 24px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    resize: none;
+    max-height: 100px;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  .chat-input:focus { border-color: var(--navy); }
+  .chat-input::placeholder { color: var(--text-soft); }
+
+  .send-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: none;
+    color: var(--gold);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--navy-light); transform: scale(1.05); }
+
+  /* Typing indicator */
+  .typing {
+    display: flex; gap: 4px; align-items: center;
+    padding: 10px 14px;
+    background: var(--cream);
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing span {
+    width: 6px; height: 6px;
+    background: var(--text-soft);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  .hidden { display: none; }
+
+  /* Announcements */
+  .announce-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .announce-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .announce-item:first-child { padding-top: 0; }
+
+  .announce-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .announce-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .announce-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Edu<span>Portal</span></div>
+  <nav class="header-nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Courses</a>
+    <a href="#">Library</a>
+    <a href="#">Events</a>
+    <a href="#">Support</a>
+  </nav>
+  <div class="avatar-wrap">
+    <span class="student-name">Arjun Sharma</span>
+    <div class="avatar">AS</div>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Academic</div>
+    <a class="nav-item active" href="#">
+      <span class="nav-icon">⊞</span> Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📚</span> My Courses
+      <span class="badge-count">6</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📝</span> Assignments
+      <span class="badge-count">3</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📊</span> Grades
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🗓</span> Schedule
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🎓</span> Graduation Plan
+    </a>
+
+    <div class="sidebar-section">Resources</div>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📖</span> Library
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">💼</span> Internships
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🏛</span> Campus Events
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">💰</span> Scholarships
+    </a>
+
+    <div class="sidebar-section">Support</div>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">👤</span> My Advisor
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🧠</span> Counseling
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">⚙</span> Settings
+    </a>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- Greeting -->
+    <div class="greeting-bar">
+      <div class="greeting-text">
+        <h2>Good morning, Arjun 👋</h2>
+        <p>Semester 5 · B.Tech Computer Science · Academic Year 2025–26</p>
+      </div>
+      <div class="gpa-pill">
+        <div class="gpa-val">8.6</div>
+        <div class="gpa-lbl">Current GPA</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-val">6</div>
+        <div class="stat-lbl">Active Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val">84%</div>
+        <div class="stat-lbl">Attendance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-val">3</div>
+        <div class="stat-lbl">Pending Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-val">112</div>
+        <div class="stat-lbl">Credits Earned</div>
+      </div>
+    </div>
+
+    <!-- Courses + Deadlines -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">Current Courses</span>
+          <span class="sec-link">View all →</span>
+        </div>
+
+        <div class="course-item">
+          <div class="course-color" style="background:#185FA5;"></div>
+          <div class="course-info">
+            <div class="course-name">Data Structures & Algorithms</div>
+            <div class="course-meta">Dr. Meena Iyer · Mon, Wed, Fri</div>
+          </div>
+          <div class="course-grade">A</div>
+          <div class="prog-wrap">
+            <div class="prog-bg"><div class="prog-fill" style="width:78%;background:#185FA5;"></div></div>
+            <div class="prog-pct">78%</div>
+          </div>
+        </div>
+
+        <div class="course-item">
+          <div class="course-color" style="background:#c9a84c;"></div>
+          <div class="course-info">
+            <div class="course-name">Database Management</div>
+            <div class="course-meta">Prof. Rajan · Tue, Thu</div>
+          </div>
+          <div class="course-grade">B+</div>
+          <div class="prog-wrap">
+            <div class="prog-bg"><div class="prog-fill" style="width:62%;background:#c9a84c;"></div></div>
+            <div class="prog-pct">62%</div>
+          </div>
+        </div>
+
+        <div class="course-item">
+          <div class="course-color" style="background:#2e7d4f;"></div>
+          <div class="course-info">
+            <div class="course-name">Operating Systems</div>
+            <div class="course-meta">Dr. Kavitha · Mon, Wed</div>
+          </div>
+          <div class="course-grade">A-</div>
+          <div class="prog-wrap">
+            <div class="prog-bg"><div class="prog-fill" style="width:55%;background:#2e7d4f;"></div></div>
+            <div class="prog-pct">55%</div>
+          </div>
+        </div>
+
+        <div class="course-item">
+          <div class="course-color" style="background:#7c3aed;"></div>
+          <div class="course-info">
+            <div class="course-name">Machine Learning</div>
+            <div class="course-meta">Prof. Suresh · Fri</div>
+          </div>
+          <div class="course-grade">A</div>
+          <div class="prog-wrap">
+            <div class="prog-bg"><div class="prog-fill" style="width:90%;background:#7c3aed;"></div></div>
+            <div class="prog-pct">90%</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <!-- Upcoming Deadlines -->
+        <div class="section-card">
+          <div class="sec-head">
+            <span class="sec-title">Upcoming Deadlines</span>
+            <span class="sec-link">View all →</span>
+          </div>
+
+          <div class="deadline-item">
+            <div class="dl-date">
+              <div class="dl-day">12</div>
+              <div class="dl-mon">Apr</div>
+            </div>
+            <div class="dl-info">
+              <div class="dl-title">DSA Assignment #4</div>
+              <div class="dl-course">Data Structures & Algorithms</div>
+            </div>
+            <span class="dl-tag tag-danger">3 days</span>
+          </div>
+
+          <div class="deadline-item">
+            <div class="dl-date">
+              <div class="dl-day">16</div>
+              <div class="dl-mon">Apr</div>
+            </div>
+            <div class="dl-info">
+              <div class="dl-title">DBMS Mini Project</div>
+              <div class="dl-course">Database Management</div>
+            </div>
+            <span class="dl-tag tag-warn">7 days</span>
+          </div>
+
+          <div class="deadline-item">
+            <div class="dl-date">
+              <div class="dl-day">22</div>
+              <div class="dl-mon">Apr</div>
+            </div>
+            <div class="dl-info">
+              <div class="dl-title">ML Model Submission</div>
+              <div class="dl-course">Machine Learning</div>
+            </div>
+            <span class="dl-tag tag-ok">13 days</span>
+          </div>
+
+        </div>
+
+        <!-- Announcements -->
+        <div class="section-card">
+          <div class="sec-head">
+            <span class="sec-title">Announcements</span>
+            <span class="sec-link">All →</span>
+          </div>
+
+          <div class="announce-item">
+            <div class="announce-dot" style="background:#185FA5;"></div>
+            <div>
+              <div class="announce-text">End-semester exam schedule released for May 2026.</div>
+              <div class="announce-meta">Exam Cell · 2 hrs ago</div>
+            </div>
+          </div>
+
+          <div class="announce-item">
+            <div class="announce-dot" style="background:#c9a84c;"></div>
+            <div>
+              <div class="announce-text">Scholarship applications open until April 30.</div>
+              <div class="announce-meta">Finance Office · Yesterday</div>
+            </div>
+          </div>
+
+          <div class="announce-item">
+            <div class="announce-dot" style="background:#2e7d4f;"></div>
+            <div>
+              <div class="announce-text">Career fair on April 20 — register now.</div>
+              <div class="announce-meta">Placement Cell · 2 days ago</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- AI CHAT PANEL -->
+  <aside class="chat-panel">
+    <div class="chat-header">
+      <div class="ai-icon">AI</div>
+      <div class="chat-header-info">
+        <h3>Academic Assistant</h3>
+        <p>Powered by EduPortal AI</p>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+
+      <div class="msg bot">
+        <div class="msg-bubble">
+          Good morning, Arjun! 👋 I'm your academic assistant. I can help you with courses, assignments, deadlines, grades, registration, and more. How can I assist you today?
+        </div>
+        <div class="msg-time">9:00 AM</div>
+      </div>
+
+      <div class="msg bot">
+        <div class="msg-bubble">
+          📌 <strong>Quick reminder:</strong> You have a DSA assignment due in <strong>3 days</strong>. Would you like study tips or a breakdown of the topics?
+        </div>
+        <div class="msg-time">9:00 AM</div>
+      </div>
+
+    </div>
+
+    <!-- Quick Replies -->
+    <div class="quick-replies">
+      <button class="qr-btn" onclick="sendQuick('What are my pending assignments?')">📝 Pending tasks</button>
+      <button class="qr-btn" onclick="sendQuick('Show my exam schedule')">📅 Exam schedule</button>
+      <button class="qr-btn" onclick="sendQuick('How do I improve my GPA?')">📈 Improve GPA</button>
+      <button class="qr-btn" onclick="sendQuick('Tell me about scholarships')">💰 Scholarships</button>
+      <button class="qr-btn" onclick="sendQuick('I am feeling overwhelmed')">🧠 I need support</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-area">
+      <textarea id="chatInput" class="chat-input" rows="1" placeholder="Ask anything academic…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+const responses = {
+  default: [
+    "That's a great question! Based on your current academic profile, I'd recommend speaking with your advisor for a detailed answer. Is there anything else I can help you with?",
+    "I've noted your query. For the most accurate information, please verify with your department office. Is there anything else I can help you with?",
+    "I can help with that! Could you provide a bit more detail so I can give you the most relevant guidance? Is there anything else I can help you with?"
+  ],
+  assignment: "You currently have 3 pending assignments:\n\n1. 📘 DSA Assignment #4 — due Apr 12 (3 days)\n2. 🗄 DBMS Mini Project — due Apr 16 (7 days)\n3. 🤖 ML Model Submission — due Apr 22\n\nWould you like tips to prioritize these? Is there anything else I can help you with?",
+  exam: "Your end-semester exams are scheduled for May 2026. The detailed timetable was just released today — you can view it under the Exams section or I can walk you through your subject-wise schedule. Is there anything else I can help you with?",
+  gpa: "Your current GPA is 8.6 — that's excellent! To improve further:\n\n• Focus on DBMS where your progress is at 62%\n• Attend all remaining lectures to boost attendance above 85%\n• Submit assignments on time for full internal marks\n\nWould you like a personalized study plan? Is there anything else I can help you with?",
+  scholarship: "There are 2 active scholarship opportunities for you:\n\n🏅 Merit Scholarship — Apply by Apr 30 (Finance Office)\n🌍 International Exchange Grant — Apply by May 15\n\nShall I guide you through the application process? Is there anything else I can help you with?",
+  overwhelmed: "I hear you, Arjun. It's completely okay to feel overwhelmed — especially during a busy semester. 💙\n\nI'd strongly encourage you to reach out to our Student Counseling Services:\n📍 Room 204, Student Welfare Block\n📞 044-2257-8899\n\nYou don't have to navigate this alone. Is there anything else I can help you with?"
+};
+
+function getResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('assignment') || m.includes('pending') || m.includes('task')) return responses.assignment;
+  if (m.includes('exam') || m.includes('schedule')) return responses.exam;
+  if (m.includes('gpa') || m.includes('grade') || m.includes('improve')) return responses.gpa;
+  if (m.includes('scholarship') || m.includes('financial')) return responses.scholarship;
+  if (m.includes('overwhelm') || m.includes('stress') || m.includes('anxious') || m.includes('support')) return responses.overwhelmed;
+  return responses.default[Math.floor(Math.random() * responses.default.length)];
+}
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function appendMsg(text, role) {
+  const wrap = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  msg.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div><div class="msg-time">${now()}</div>`;
+  wrap.appendChild(msg);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = document.getElementById('chatMessages');
+  const t = document.createElement('div');
+  t.className = 'msg bot'; t.id = 'typing';
+  t.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+  wrap.appendChild(t);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  appendMsg(text, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    appendMsg(getResponse(text), 'bot');
+  }, 1100);
+}
+
+function sendQuick(text) {
+  appendMsg(text, 'user');
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    appendMsg(getResponse(text), 'bot');
+  }, 1100);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+</script>
+</body>
+</html>
